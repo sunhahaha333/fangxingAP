@@ -314,7 +314,7 @@ svg { display: block; }
 .chart-sum .cv { font-size: 24px; font-weight: 600; letter-spacing: -.04em; }
 
 .tbl {
-  flex: none; display: flex;
+  flex: 1 1 auto; min-height: 0; display: flex;
   margin-top: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -322,7 +322,7 @@ svg { display: block; }
   padding: 2px 8px;
   overflow: hidden;
 }
-.tbl table { width: 100%; height: auto; table-layout: fixed; border-collapse: collapse; }
+.tbl table { width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse; }
 .tbl th {
   font-size: 10.5px; font-weight: 600; color: var(--ink3); text-align: right;
   padding: 12px 6px 9px; letter-spacing: .1em;
@@ -330,7 +330,7 @@ svg { display: block; }
 }
 .tbl th:first-child { text-align: left; padding-left: 8px; }
 .tbl td {
-  font-size: 13px; text-align: right; padding: 0 6px; height: 42px;
+  font-size: 13px; text-align: right; padding: 0 6px; height: auto;
   font-variant-numeric: tabular-nums;
   border-top: 1px solid var(--line);
 }
@@ -681,10 +681,15 @@ body.lock, html.lock { overflow: hidden; }
 .type-cell .tt b { font-size: 21px; font-weight: 600; color: var(--ink2); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 /* 月度表格 */
 .stats .mstats { flex: none; }
-.tbl.scroll { flex: none; max-height: 100%; min-height: 0; display: block; overflow-y: auto; margin-top: 10px; }
+.tbl.scroll { flex: 0 1 auto; max-height: 100%; min-height: 0; display: block; overflow-y: auto; margin-top: 10px; }
 .tbl.scroll table { height: auto; }
 .tbl.scroll thead th { position: sticky; top: 0; background: var(--surface); z-index: 2; }
 .tbl-empty { text-align: center !important; color: var(--ink3); padding: 26px 0 !important; }
+/* 抑制浏览器自动填充/搜索框样式 */
+input[type="search"] { -webkit-appearance: none; appearance: none; }
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; display: none; }
 </style>
 </head>
 <body>
@@ -726,13 +731,13 @@ body.lock, html.lock { overflow: hidden; }
       <div class="reg-line">
         <div class="reg-field">
           <span class="p">B-</span>
-          <input id="reg" type="text" inputmode="text" autocapitalize="characters"
+          <input id="reg" type="search" inputmode="text" enterkeyhint="done" autocapitalize="characters"
                  autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" placeholder="机号">
         </div>
         <button class="date-pill" data-act="pick-date"><span id="date-label">今天</span></button>
       </div>
 
-      <input id="note" class="note-input" type="text" maxlength="60"
+      <input id="note" class="note-input" type="search" enterkeyhint="done" maxlength="60"
              placeholder="航班号 / 备注（可选）" autocomplete="off">
 
       <div class="hint" id="sheet-hint"></div>
@@ -757,7 +762,7 @@ body.lock, html.lock { overflow: hidden; }
    本地 IndexedDB 存储，TextDB.online 按月同步
    ============================================================ */
 
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const TEXTDB = 'https://textdb.online';
 const MONTH_KEEP = 24;
 const PUSH_DEBOUNCE = 45000;
