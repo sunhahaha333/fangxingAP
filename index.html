@@ -762,7 +762,7 @@ input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; 
    本地 IndexedDB 存储，TextDB.online 按月同步
    ============================================================ */
 
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.9.2';
 const TEXTDB = 'https://textdb.online';
 const MONTH_KEEP = 24;
 const PUSH_DEBOUNCE = 45000;
@@ -1346,10 +1346,6 @@ function viewSettings() {
       <div class="grow"><div class="t">同步密钥</div><div class="d">${maskSecret()}</div></div>
       <span class="v">复制</span>
     </button>
-    <button class="item" data-act="index-info">
-      <div class="grow"><div class="t">云端索引</div><div class="d">汇总每年每月，换机按索引恢复</div></div>
-      <span class="v">${ICON.right}</span>
-    </button>
     <button class="item" data-act="restore">
       <div class="grow"><div class="t">从密钥恢复</div><div class="d">换手机时输入同步密钥</div></div>
       <span class="v">${ICON.right}</span>
@@ -1407,6 +1403,10 @@ function render() {
 
 /* ---------------- 路由 ---------------- */
 
+const TAB_HASHES = ['#/board', '#/stats', '#/settings'];
+const isTabHash = h => TAB_HASHES.indexOf(h) >= 0;
+let isInner = false;
+
 function applyHash() {
   const h = (location.hash || '#/board').replace(/^#\/?/, '');
   const p = h.split('/');
@@ -1414,16 +1414,50 @@ function applyHash() {
   if (p[0] === 'list') { state.view = 'list'; state.listType = TMAP[p[1]] ? p[1] : ''; }
   else if (p[0] === 'stats') state.view = 'stats';
   else if (p[0] === 'settings') state.view = 'settings';
-  else state.view = 'board';
+  else { state.view = 'board'; state.listType = ''; }
+
+  isInner = !isTabHash(location.hash || '#/board');
 
   if (prev !== state.view || state.lastHash !== location.hash) window.scrollTo(0, 0);
   state.lastHash = location.hash;
   render();
 }
+
+/* 三个 Tab 是最外层：切换只替换当前记录；进入记录页才压栈。
+   这样「返回」：内页 -> 返回外层 Tab；最外层 -> 退出 App。 */
+let pendingTab = null;
+
 function go(hash) {
-  if (location.hash === hash) applyHash();
-  else location.hash = hash;
+  if (location.hash === hash) { applyHash(); return; }
+  const tab = isTabHash(hash);
+  try {
+    if (tab) {
+      if (isInner) {
+        // 从内页跳回外层：先弹掉刚才压的那层，再把外层地址替换成目标 Tab
+        pendingTab = hash;
+        history.back();
+        return;
+      }
+      history.replaceState(null, '', hash);
+    } else if (isInner) {
+      history.replaceState(null, '', hash);
+    } else {
+      history.pushState(null, '', hash);
+    }
+  } catch (e) {
+    location.replace(hash);
+  }
+  applyHash();
 }
+
+window.addEventListener('popstate', () => {
+  if (pendingTab) {
+    const target = pendingTab;
+    pendingTab = null;
+    try { history.replaceState(null, '', target); } catch (e) {}
+  }
+  applyHash();
+});
 
 /* ---------------- 录入面板 ---------------- */
 
@@ -1739,6 +1773,22 @@ async function pushMonth(month) {
   state.quota.n += 1;
   await Store.setMeta('quota', state.quota);
   state.sync.dirty.delete(month);
+  await maybeIndex(month);
+}
+
+/* 新月份第一次写入时，把该月补进云端索引（读免费，仅在缺月时写一次） */
+async function maybeIndex(month) {
+  try {
+    const [y, mm] = month.split('-');
+    const idx = await readIndex();
+    const has = idx && idx.years && idx.years[y] && idx.years[y][mm];
+    if (!has) {
+      await checkQuota();
+      await writeIndex();
+      state.quota.n += 1;
+      await Store.setMeta('quota', state.quota);
+    }
+  } catch (e) {}
 }
 
 /* 每周一续期：重写全部月份 + 索引，保证没有任何 key 超过 30 天 */
@@ -2021,7 +2071,10 @@ document.addEventListener('click', async e => {
     }
     case 'go': go(el.dataset.href); break;
     case 'go': go(el.dataset.href); break;
-    case 'back': go('#/board'); break;
+    case 'back':
+      if (isInner) history.back();
+      else go('#/board');
+      break;
     case 'open-day':
       state.listType = '';
       state.listMode = 'day';
@@ -2155,25 +2208,6 @@ document.addEventListener('click', async e => {
     case 'sync-now': syncNow(true); break;
     case 'copy-secret': copyText(state.secret); break;
     case 'copy-link': copyText(`${TEXTDB}/${deriveKey(el.dataset.m)}`); break;
-    case 'index-info': {
-      const doc = buildIndexDoc();
-      const years = Object.keys(doc.years).sort().reverse();
-      const body = `
-        <div class="idx">
-          ${years.length ? years.map(y => `
-            <div class="yr">${y}</div>
-            ${Object.keys(doc.years[y]).sort().map(mm => `<code><b>${mm} 月</b>${doc.years[y][mm]}</code>`).join('')}
-          `).join('') : '<p>本月之后才会有索引</p>'}
-        </div>`;
-      const v = await openDialog({
-        title: '云端索引',
-        html: body,
-        text: '汇总 key：' + deriveIndexKey(),
-        ok: '复制汇总 key', cancel: '关闭'
-      });
-      if (v) copyText(deriveIndexKey());
-      break;
-    }
     case 'restore': {
       const v = await openDialog({
         title: '从密钥恢复',
@@ -2297,6 +2331,8 @@ async function boot() {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
   state.booted = true;
+  // 每次启动都落在看板
+  try { history.replaceState(null, '', '#/board'); } catch (e) { location.replace('#/board'); }
   applyHash();
 
   if (navigator.storage && navigator.storage.persist) {

@@ -1,5 +1,5 @@
 ﻿/* 放行架次 — Service Worker */
-const VERSION = '1.9.0';
+const VERSION = '1.9.2';
 const CACHE = 'flt-' + VERSION;
 const ASSETS = [
   './',
