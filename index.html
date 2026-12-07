@@ -898,6 +898,23 @@ input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; 
   background: rgba(47, 143, 216, .07);
   border: 1px dashed rgba(47, 143, 216, .38);
 }
+/* ---------- 弹窗头部按钮（v3） ---------- */
+.tool-head .x {
+  width: 36px; height: 36px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .85); color: #4E7C9E;
+  box-shadow: 0 1px 3px rgba(47, 143, 216, .14);
+}
+.tool-head .x:active { background: #fff; }
+[data-theme="dark"] .tool-head .x { background: rgba(255, 255, 255, .08); color: #9AB4C8; box-shadow: none; }
+.sheet-head .x { width: 34px; height: 34px; border-radius: 11px; }
+.sheet-head .x svg { width: 17px; height: 17px; }
+.head-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 34px; padding: 0 12px 0 10px; border-radius: 11px; font-size: 13px;
+}
+.head-btn svg { width: 14px; height: 14px; }
+#tool .panel-body { padding: 14px 16px 16px; }
 </style>
 </head>
 <body>
@@ -967,9 +984,13 @@ input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; 
       <div class="tool-head-row">
         <h2 id="tool-title">模板复制</h2>
         <div class="head-acts">
+          <button class="head-btn" id="tool-add" data-act="add-tpl">
+            <svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 5.5v13M5.5 12h13"/></svg>
+            <span>添加</span>
+          </button>
           <button class="head-btn" id="tool-edit" data-act="tool-edit" hidden>编辑</button>
           <button class="x" data-act="close-tool" aria-label="关闭">
-            <svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            <svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
@@ -978,7 +999,6 @@ input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; 
     <div class="panel-body">
       <div id="tool-body"></div>
     </div>
-    <div class="panel-foot" id="tool-foot"></div>
   </div>
 </div>
 
@@ -993,7 +1013,7 @@ input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; 
    本地 IndexedDB 存储，TextDB.online 按月同步
    ============================================================ */
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.10.1';
 const TEXTDB = 'https://textdb.online';
 const MONTH_KEEP = 24;
 const PUSH_DEBOUNCE = 45000;
@@ -1826,6 +1846,8 @@ function renderTool() {
   const editBtn = $('#tool-edit');
   editBtn.hidden = isTpl || !state.checks.length;
   editBtn.textContent = state.toolEdit ? '完成' : '编辑';
+  $('#tool-add').dataset.act = isTpl ? 'add-tpl' : 'add-check';
+  $('#tool-add').hidden = state.toolEdit;
 
   if (isTpl) {
     $('#tool-body').innerHTML = `
@@ -1838,7 +1860,6 @@ function renderTool() {
           </div>`).join('')
         : `<div class="tool-empty">还没有模板<br><button class="seed" data-act="seed-tpl">载入默认模板</button></div>`}
       </div>`;
-    $('#tool-foot').innerHTML = `<button class="primary" data-act="add-tpl">添加模板</button>`;
     return;
   }
 
@@ -1857,8 +1878,6 @@ function renderTool() {
         </button>`).join('')
       : `<div class="tool-empty">还没有检查项<br><button class="seed" data-act="seed-check">载入默认检查项</button></div>`}
     </div>`;
-
-  $('#tool-foot').innerHTML = `<button class="primary" data-act="add-check">添加检查项</button>`;
 }
 
 /* 长按拖动排序（检查项编辑模式） */
