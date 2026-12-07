@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -39,6 +39,8 @@ html, body { margin: 0; padding: 0; }
   --post: #F85555;
   --post-ink: #D23B3B;
   --post-soft: #FFEDEC;
+  --ok: #22875B;
+  --ok-soft: #E9F6EF;
 
   --r: 20px;
   --tabbar: 62px;
@@ -66,6 +68,8 @@ html, body { margin: 0; padding: 0; }
   --post: #FF6B6B;
   --post-ink: #FF8A8A;
   --post-soft: #301A1A;
+  --ok: #3FBF87;
+  --ok-soft: #14281F;
 }
 
 body {
@@ -690,6 +694,210 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-decoration,
 input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; display: none; }
+/* ---------- 看板工具入口 ---------- */
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.tool {
+  display: flex; align-items: center; gap: 11px; min-width: 0;
+  padding: 13px 13px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  transition: transform .14s, background .14s;
+}
+.tool:active { transform: scale(.975); background: var(--fill); }
+.tool .ti {
+  width: 34px; height: 34px; border-radius: 11px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.tool .ti svg { width: 18px; height: 18px; }
+.tool.tpl .ti { background: var(--pre-soft); color: var(--pre-ink); }
+.tool.chk .ti { background: var(--ok-soft); color: var(--ok); }
+.tool .tt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tool .tt b { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.tool .tt span { font-size: 11px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+
+/* ---------- 工具弹层 ---------- */
+.head-acts { display: flex; align-items: center; gap: 8px; }
+.head-btn {
+  height: 30px; padding: 0 12px; border-radius: 9px;
+  background: var(--fill); color: var(--ink2); font-size: 13px;
+}
+.head-btn:active { background: var(--line); }
+
+.tr-list { display: flex; flex-direction: column; gap: 8px; }
+.tr-row {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--fill); border-radius: 14px; padding: 8px 10px 8px 8px;
+}
+.tr-copy {
+  width: 36px; height: 36px; border-radius: 11px; flex: none;
+  background: var(--surface); color: var(--pre-ink);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+  transition: transform .12s;
+}
+.tr-copy svg { width: 18px; height: 18px; }
+.tr-copy:active { transform: scale(.92); }
+.tr-txt {
+  flex: 1; min-width: 0; text-align: left; font-size: 15px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tr-txt:active { opacity: .55; }
+
+.ck-list { display: flex; flex-direction: column; gap: 8px; }
+.ck-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: var(--fill); border-radius: 14px; padding: 12px 14px;
+  text-align: left;
+}
+.ck-row:active { background: var(--line); }
+.ck-num { width: 20px; flex: none; font-size: 11px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.ck-txt { flex: 1; min-width: 0; text-align: left; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-tick {
+  width: 22px; height: 22px; border-radius: 50%; flex: none;
+  border: 1.5px solid rgba(120, 128, 145, .32); background: var(--surface);
+  display: flex; align-items: center; justify-content: center; color: #fff;
+  transition: background .15s, border-color .15s;
+}
+.ck-tick svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.ck-row.done .ck-tick { background: var(--ok); border-color: var(--ok); }
+.ck-row.done .ck-txt { color: var(--ink3); text-decoration: line-through; }
+.ck-row.done .ck-num { color: var(--ok); }
+.ck-row.edit { padding: 8px 10px 8px 14px; }
+.ck-btn {
+  width: 30px; height: 30px; border-radius: 9px; flex: none;
+  background: var(--surface); color: var(--ink2);
+  display: flex; align-items: center; justify-content: center;
+}
+.ck-btn svg { width: 15px; height: 15px; }
+.ck-btn:active { background: var(--line); }
+.ck-btn:disabled { visibility: hidden; }
+.ck-btn.danger { color: var(--post-ink); }
+.dlg-del {
+  width: 100%; margin-top: 10px; padding: 10px 0;
+  color: var(--post-ink); font-size: 13px; font-weight: 500;
+}
+.tr-edit {
+  width: 28px; height: 28px; border-radius: 8px; flex: none;
+  display: flex; align-items: center; justify-content: center; color: var(--ink3);
+}
+.tr-edit:active { background: var(--line); }
+/* ---------- 工具弹层 v2 ---------- */
+#tool .panel { background: var(--bg); }
+#tool .panel-body { padding: 14px 16px 4px; }
+#tool .panel-foot { background: var(--bg); padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
+
+.tool-head {
+  position: relative;
+  margin-bottom: 14px;
+  padding: 16px 16px 15px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #E3F2FD 0%, #F1F8FF 52%, #FDFEFF 100%);
+  box-shadow: 0 6px 18px rgba(47, 143, 216, .10);
+}
+.tool-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tool-head h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.tool-head p { margin: 6px 0 0; font-size: 11.5px; color: #5C86A8; }
+.tool-head .x { background: rgba(255, 255, 255, .8); color: #4E7C9E; }
+[data-theme="dark"] .tool-head { background: linear-gradient(135deg, #14283A 0%, #141B24 60%, #12161C 100%); box-shadow: none; }
+[data-theme="dark"] .tool-head p { color: #7FA0BA; }
+[data-theme="dark"] .tool-head .x { background: rgba(255, 255, 255, .08); color: #9AB4C8; }
+
+#tool .tr-list, #tool .ck-list { gap: 10px; }
+#tool .tr-row,
+#tool .ck-row {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, .05);
+}
+#tool .tr-row { padding: 9px 12px 9px 9px; gap: 12px; }
+
+.tr-copy {
+  width: 40px; height: 40px; border-radius: 13px;
+  background: linear-gradient(140deg, #56B6F4, #2E8CD4);
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(46, 140, 212, .30);
+}
+.tr-copy svg { width: 19px; height: 19px; }
+.tr-txt {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; white-space: normal; text-overflow: ellipsis;
+  font-size: 13.5px; line-height: 1.5; color: var(--ink);
+}
+.tr-edit { color: var(--ink3); }
+
+#tool .ck-row { padding: 12px 14px; gap: 12px; }
+.ck-num {
+  width: 26px; height: 26px; border-radius: 9px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--pre-soft); color: var(--pre-ink);
+  font-size: 12px; font-weight: 600;
+}
+.ck-txt { font-size: 15px; }
+.ck-tick { width: 24px; height: 24px; }
+#tool .ck-row.done { background: linear-gradient(180deg, #F2FAF6, #FFFFFF); }
+.ck-row.done .ck-num { background: var(--ok-soft); color: var(--ok); }
+
+#tool .ck-row.edit { padding: 9px 10px 9px 14px; gap: 8px; }
+.ck-btn { width: 32px; height: 32px; border-radius: 10px; }
+
+.tool-empty { text-align: center; padding: 34px 0 10px; color: var(--ink3); font-size: 13px; line-height: 1.9; }
+.tool-empty .seed { margin-top: 8px; color: var(--pre-ink); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
+
+.dlg-area { height: auto; min-height: 108px; padding: 12px; line-height: 1.55; resize: none; }
+/* ---------- 居中弹窗 + 背景虚化 ---------- */
+.sheet { align-items: center; justify-content: center; padding: 18px; }
+.sheet .mask {
+  background: rgba(14, 17, 24, .34);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+}
+.sheet .panel {
+  width: min(92vw, 420px);
+  max-width: none;
+  max-height: min(88dvh, 760px);
+  margin: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  transform: translateY(12px) scale(.965);
+  opacity: 0;
+  transition: transform .26s var(--ease), opacity .2s var(--ease);
+  box-shadow: 0 26px 64px rgba(8, 12, 20, .32);
+}
+.sheet.open .panel { transform: none; opacity: 1; }
+
+#tool .panel { background: var(--bg); }
+#tool .tool-head {
+  flex: none;
+  margin: 0;
+  padding: 18px 18px 15px;
+  border-radius: 0;
+  background: linear-gradient(135deg, #E3F2FD 0%, #F1F8FF 52%, #FDFEFF 100%);
+  border-bottom: 1px solid rgba(47, 143, 216, .10);
+  box-shadow: none;
+}
+#tool .panel-body { padding: 14px 16px 4px; }
+#tool .panel-foot { padding: 8px 16px 16px; background: var(--bg); }
+[data-theme="dark"] #tool .tool-head {
+  background: linear-gradient(135deg, #14283A 0%, #141B24 60%, #12161C 100%);
+  border-bottom-color: rgba(255, 255, 255, .06);
+}
+/* ---------- 检查项拖拽排序 ---------- */
+.ck-row.edit { touch-action: none; }
+.ck-handle {
+  width: 28px; height: 32px; flex: none;
+  display: flex; align-items: center; justify-content: center; color: var(--ink3);
+}
+.ck-handle svg { width: 16px; height: 16px; }
+.ck-row.dragging {
+  background: var(--surface);
+  box-shadow: 0 14px 32px rgba(8, 12, 20, .22);
+  transform: scale(1.02);
+  pointer-events: none;
+}
+.ck-ph {
+  border-radius: 16px;
+  background: rgba(47, 143, 216, .07);
+  border: 1px dashed rgba(47, 143, 216, .38);
+}
 </style>
 </head>
 <body>
@@ -751,6 +959,29 @@ input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; 
   </div>
 </div>
 
+<!-- 工具：模板复制 / 放行检查 -->
+<div id="tool" class="sheet" hidden>
+  <div class="mask" data-act="close-tool"></div>
+  <div class="panel tool-panel" role="dialog" aria-modal="true" aria-label="工具">
+    <div class="tool-head">
+      <div class="tool-head-row">
+        <h2 id="tool-title">模板复制</h2>
+        <div class="head-acts">
+          <button class="head-btn" id="tool-edit" data-act="tool-edit" hidden>编辑</button>
+          <button class="x" data-act="close-tool" aria-label="关闭">
+            <svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="tool-sub">点左侧按钮复制</p>
+    </div>
+    <div class="panel-body">
+      <div id="tool-body"></div>
+    </div>
+    <div class="panel-foot" id="tool-foot"></div>
+  </div>
+</div>
+
 <div id="dlg" hidden></div>
 <div id="toast" hidden></div>
 <input type="file" id="import-file" accept=".json,application/json" hidden>
@@ -762,7 +993,7 @@ input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; 
    本地 IndexedDB 存储，TextDB.online 按月同步
    ============================================================ */
 
-const APP_VERSION = '1.9.2';
+const APP_VERSION = '1.10.0';
 const TEXTDB = 'https://textdb.online';
 const MONTH_KEEP = 24;
 const PUSH_DEBOUNCE = 45000;
@@ -777,8 +1008,25 @@ const TYPES = [
 const TMAP = {};
 TYPES.forEach(t => { TMAP[t.k] = t; });
 
+const SEED_TPLS = [
+  'B-航前已放行，堵盖销子已取下，滑油口盖及盖板已关闭，维修记录完整，工具齐全。',
+  'B-短停已放行，ELB交接飞机已签署，维修记录完整，工具齐。单机技术状态已交接。',
+  '机务已完成落起架和轮舱，发动机，勤务面板检查，未发现异常。'
+];
+const SEED_CHECKS = ['工卡', '附加', '内装', '指令', '关注', '复查', '桥载', '上报', '退料'];
+
 const ICON = {
   cal: '<svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>',
+  copy: '<svg class="ic" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 6V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2H6"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>',
+  plus: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg>',
+  up: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg>',
+  down: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg>',
+  trash: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2h5V7M6.8 7l.7 11.6a2 2 0 0 0 2 1.9h5a2 2 0 0 0 2-1.9L17.2 7"/></svg>',
+  edit: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M4.5 19.5h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5.5 16.5v3z"/><path d="M13.5 6.5l4 4"/></svg>',
+  drag: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M8 7h8M8 12h8M8 17h8"/></svg>',
+  tpl: '<svg class="ic" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 6V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2H6"/></svg>',
+  chk: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/></svg>',
   left:  '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   right: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
 };
@@ -976,10 +1224,16 @@ const state = {
   statsMonth: nowMonth(),
   statsYear: new Date().getFullYear(),
   statsMode: 'chart',
+  toolMode: null,
+  toolEdit: false,
+  ticked: new Set(),
+  tpls: [],
+  checks: [],
+  toolUpd: { tpls: 0, checks: 0 },
   secret: '',
   deviceId: '',
   settings: { closeAfterSave: true, theme: 'auto' },
-  sync: { status: 'idle', busy: false, lastAt: 0, err: '', dirty: new Set() },
+  sync: { status: 'idle', busy: false, lastAt: 0, err: '', dirty: new Set(), toolDirty: new Set() },
   quota: { day: '', n: 0 },
   lastHash: ''
 };
@@ -1036,6 +1290,18 @@ function viewBoard() {
   ${total ? `<div class="ratio">
       ${TYPES.map(t => `<i style="width:${(mCnt(t.k) / total * 100).toFixed(2)}%;background:var(--${t.k})"></i>`).join('')}
     </div>` : `<p class="empty" style="padding:32px 0 4px">这个月还没有记录</p>`}
+
+  <p class="label" style="margin:26px 0 10px">工具</p>
+  <div class="tools">
+    <button class="tool tpl" data-act="open-tool" data-tool="tpl">
+      <span class="ti">${ICON.tpl}</span>
+      <span class="tt"><b>模板复制</b><span>${state.tpls.length} 条模板</span></span>
+    </button>
+    <button class="tool chk" data-act="open-tool" data-tool="check">
+      <span class="ti">${ICON.chk}</span>
+      <span class="tt"><b>放行检查</b><span>${state.checks.length} 项</span></span>
+    </button>
+  </div>
   `;
 }
 /* ---------------- 渲染：记录（全部 / 分类 × 日 / 月） ---------------- */
@@ -1515,6 +1781,160 @@ function closeSheet() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
 
+/* ---------------- 工具：模板复制 / 放行检查 ---------------- */
+
+function saveTools() {
+  const now = Date.now();
+  TOOL_NAMES.forEach(n => { state.toolUpd[n] = now; state.sync.toolDirty.add(n); });
+  Store.setMeta('tpls', state.tpls);
+  Store.setMeta('checks', state.checks);
+  Store.setMeta('toolUpd_tpls', state.toolUpd.tpls);
+  Store.setMeta('toolUpd_checks', state.toolUpd.checks);
+  schedulePush(state.month);
+}
+
+function openTool(kind) {
+  state.toolMode = kind;
+  state.toolEdit = false;
+  state.ticked = new Set();
+  renderTool();
+  const el = $('#tool');
+  el.hidden = false;
+  document.documentElement.classList.add('lock');
+  document.body.classList.add('lock');
+  requestAnimationFrame(() => el.classList.add('open'));
+}
+
+function closeTool() {
+  const el = $('#tool');
+  el.classList.remove('open');
+  document.documentElement.classList.remove('lock');
+  document.body.classList.remove('lock');
+  setTimeout(() => { el.hidden = true; }, 300);
+  render();
+}
+
+function renderTool() {
+  const kind = state.toolMode;
+  if (!kind) return;
+  const isTpl = kind === 'tpl';
+
+  $('#tool-title').textContent = isTpl ? '模板复制' : '放行检查';
+  $('#tool-sub').textContent = isTpl
+    ? `${state.tpls.length} 条 · 点左侧按钮复制`
+    : (state.toolEdit ? '长按拖动排序 · 点文字改名' : `${state.checks.length} 项 · 点一下打勾`);
+  const editBtn = $('#tool-edit');
+  editBtn.hidden = isTpl || !state.checks.length;
+  editBtn.textContent = state.toolEdit ? '完成' : '编辑';
+
+  if (isTpl) {
+    $('#tool-body').innerHTML = `
+      <div class="tr-list">
+        ${state.tpls.length ? state.tpls.map((t, i) => `
+          <div class="tr-row">
+            <button class="tr-copy" data-act="copy-tpl" data-i="${i}" aria-label="复制">${ICON.copy}</button>
+            <button class="tr-txt" data-act="edit-tpl" data-i="${i}">${esc(t)}</button>
+            <button class="tr-edit" data-act="edit-tpl" data-i="${i}" aria-label="编辑">${ICON.edit}</button>
+          </div>`).join('')
+        : `<div class="tool-empty">还没有模板<br><button class="seed" data-act="seed-tpl">载入默认模板</button></div>`}
+      </div>`;
+    $('#tool-foot').innerHTML = `<button class="primary" data-act="add-tpl">添加模板</button>`;
+    return;
+  }
+
+  $('#tool-body').innerHTML = `
+    <div class="ck-list">
+      ${state.checks.length ? state.checks.map((t, i) => state.toolEdit ? `
+        <div class="ck-row edit" data-i="${i}">
+          <button class="ck-txt" data-act="rename-check" data-i="${i}">${esc(t)}</button>
+          <span class="ck-handle" aria-hidden="true">${ICON.drag}</span>
+          <button class="ck-btn danger" data-act="ck-del" data-i="${i}" aria-label="删除">${ICON.trash}</button>
+        </div>` : `
+        <button class="ck-row${state.ticked.has(i) ? ' done' : ''}" data-act="ck-tick" data-i="${i}">
+          <span class="ck-num">${i + 1}</span>
+          <span class="ck-txt">${esc(t)}</span>
+          <span class="ck-tick">${state.ticked.has(i) ? ICON.check : ''}</span>
+        </button>`).join('')
+      : `<div class="tool-empty">还没有检查项<br><button class="seed" data-act="seed-check">载入默认检查项</button></div>`}
+    </div>`;
+
+  $('#tool-foot').innerHTML = `<button class="primary" data-act="add-check">添加检查项</button>`;
+}
+
+/* 长按拖动排序（检查项编辑模式） */
+function ckDragStart(e) {
+  if (!state.toolEdit) return;
+  if (e.target.closest('.ck-btn')) return;
+  const row = e.target.closest('#tool-body .ck-row.edit');
+  if (!row) return;
+  const list = row.parentElement;
+  const startY = e.clientY;
+  const rect = row.getBoundingClientRect();
+  let active = false;
+  let ph = null;
+
+  const timer = setTimeout(() => {
+    active = true;
+    row.classList.add('dragging');
+    ph = document.createElement('div');
+    ph.className = 'ck-ph';
+    ph.style.height = rect.height + 'px';
+    list.insertBefore(ph, row);
+    row.style.position = 'fixed';
+    row.style.left = rect.left + 'px';
+    row.style.top = rect.top + 'px';
+    row.style.width = rect.width + 'px';
+    row.style.margin = '0';
+    row.style.zIndex = '90';
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+  }, 260);
+
+  function cleanup(save) {
+    clearTimeout(timer);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    if (!active) return;
+    row.classList.remove('dragging');
+    row.style.cssText = '';
+    if (ph && ph.parentNode) { ph.parentNode.insertBefore(row, ph); ph.remove(); }
+    if (save) {
+      const order = [...list.querySelectorAll('.ck-row')].map(el => Number(el.dataset.i));
+      const next = order.map(i => state.checks[i]).filter(x => typeof x === 'string');
+      if (next.length === state.checks.length) { state.checks = next; saveTools(); }
+    }
+    renderTool();
+  }
+
+  function onMove(ev) {
+    if (!active) {
+      if (Math.abs(ev.clientY - startY) > 10) cleanup(false);
+      return;
+    }
+    if (ev.cancelable) ev.preventDefault();
+    row.style.top = (rect.top + ev.clientY - startY) + 'px';
+    const y = ev.clientY;
+    const kids = [...list.children].filter(el => el !== row && el !== ph);
+    let placed = false;
+    for (const k of kids) {
+      const r = k.getBoundingClientRect();
+      if (y < r.top + r.height / 2) { list.insertBefore(ph, k); placed = true; break; }
+    }
+    if (!placed) list.appendChild(ph);
+  }
+
+  function onUp() { cleanup(true); }
+
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+}
+
+document.addEventListener('pointerdown', e => {
+  if (!state.toolEdit) return;
+  if (e.target.closest('#tool-body .ck-row.edit')) ckDragStart(e);
+});
+
 function normReg(v) {
   return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^B/, '').slice(0, 8);
 }
@@ -1672,19 +2092,24 @@ function openDialog(o) {
         <h3>${esc(o.title || '')}</h3>
         ${o.text ? `<p>${esc(o.text)}</p>` : ''}
         ${o.html || ''}
-        ${o.input ? `<input class="dlg-input" type="text" value="${esc(o.value || '')}" placeholder="${esc(o.placeholder || '')}" autocapitalize="characters" autocomplete="off">` : ''}
+        ${o.textarea
+          ? `<textarea class="dlg-input dlg-area" rows="5" placeholder="${esc(o.placeholder || '')}">${esc(o.value || '')}</textarea>`
+          : (o.input ? `<input class="dlg-input" type="text" value="${esc(o.value || '')}" placeholder="${esc(o.placeholder || '')}" autocapitalize="characters" autocomplete="off">` : '')}
         <div class="dlg-acts">
           <button class="ghost" data-x="cancel">${esc(o.cancel || '取消')}</button>
           <button class="fill${o.danger ? ' danger' : ''}" data-x="ok">${esc(o.ok || '确定')}</button>
         </div>
+        ${o.onDelete ? '<button class="dlg-del" data-x="del">删除</button>' : ''}
       </div>`;
     dlg.hidden = false;
     const input = dlg.querySelector('.dlg-input');
     const done = v => { dlg.hidden = true; dlg.innerHTML = ''; dlg.onclick = null; resolve(v); };
     dlg.onclick = e => {
       const b = e.target.closest('[data-x]');
-      if (!b || b.dataset.x !== 'ok') { if (b) done(false); return; }
-      done(o.input ? (input ? input.value : '') : true);
+      if (!b) return;
+      if (b.dataset.x === 'ok') done((o.input || o.textarea) ? (input ? input.value : '') : true);
+      else if (b.dataset.x === 'del') done('del');
+      else done(false);
     };
     if (input) setTimeout(() => input.focus(), 60);
   });
@@ -1730,7 +2155,58 @@ async function textdbPut(key, doc) {
 const textdbRead = month => textdbGet(deriveKey(month));
 const textdbWrite = (month, doc) => textdbPut(deriveKey(month), doc);
 
-/* 云端索引：一个 key 汇总每年每月 */
+/* ---- 模板 / 放行检查：各自一个独立云端 key ---- */
+const TOOL_NAMES = ['tpls', 'checks'];
+
+function deriveToolKey(name) {
+  return 'ft' + sha256Hex(state.secret + '|tool:' + name).slice(0, 24);
+}
+
+const toolList = name => (name === 'tpls' ? state.tpls : state.checks);
+function setToolList(name, list) {
+  if (name === 'tpls') state.tpls = list; else state.checks = list;
+}
+const toolUpd = name => state.toolUpd[name] || 0;
+
+function buildToolDoc(name) {
+  return { v: 1, kind: name, list: toolList(name), updatedAt: toolUpd(name) };
+}
+
+async function pushTool(name) {
+  if (!state.secret) return;
+  await checkQuota();
+  await textdbPut(deriveToolKey(name), buildToolDoc(name));
+  state.quota.n += 1;
+  await Store.setMeta('quota', state.quota);
+  state.sync.toolDirty.delete(name);
+  await Store.setMeta('toolUpd_' + name, toolUpd(name));
+}
+
+async function mergeTool(name) {
+  let remote = null;
+  try { remote = await textdbGet(deriveToolKey(name)); } catch (e) { return; }
+  const local = toolUpd(name);
+  const localList = toolList(name);
+  if (!remote || !Array.isArray(remote.list)) {
+    if (localList.length) state.sync.toolDirty.add(name);
+    else state.sync.toolDirty.delete(name);
+    return;
+  }
+  if ((remote.updatedAt || 0) > local) {
+    const list = remote.list.filter(x => typeof x === 'string');
+    setToolList(name, list);
+    state.toolUpd[name] = remote.updatedAt || Date.now();
+    await Store.setMeta(name, list);
+    await Store.setMeta('toolUpd_' + name, state.toolUpd[name]);
+    state.sync.toolDirty.delete(name);
+  } else if (local > (remote.updatedAt || 0)) {
+    state.sync.toolDirty.add(name);
+  } else {
+    state.sync.toolDirty.delete(name);
+  }
+}
+
+/* 云端索引：一个 key 汇总每年每月 + 模板/检查项 */
 function deriveIndexKey() {
   return 'fi' + sha256Hex(state.secret + '|index').slice(0, 24);
 }
@@ -1742,7 +2218,10 @@ function buildIndexDoc() {
     if (!years[y]) years[y] = {};
     years[y][mm] = deriveKey(m);
   });
-  return { v: 1, updatedAt: Date.now(), years };
+  return {
+    v: 2, updatedAt: Date.now(), years,
+    tools: { tpls: deriveToolKey('tpls'), checks: deriveToolKey('checks') }
+  };
 }
 
 async function writeIndex() {
@@ -1820,6 +2299,16 @@ async function refreshAll(manual) {
       state.quota.n += 1;
       await Store.setMeta('quota', state.quota);
     }
+    // 模板 / 检查项 一起续期
+    for (const n of TOOL_NAMES) {
+      if (!toolList(n).length) continue;
+      await checkQuota();
+      await textdbPut(deriveToolKey(n), buildToolDoc(n));
+      state.quota.n += 1;
+      await Store.setMeta('quota', state.quota);
+      await Store.setMeta('toolUpd_' + n, toolUpd(n));
+      state.sync.toolDirty.delete(n);
+    }
     await checkQuota();
     await writeIndex();
     state.quota.n += 1;
@@ -1888,7 +2377,9 @@ async function syncNow(manual) {
     const months = new Set([state.month]);
     state.sync.dirty.forEach(m => months.add(m));
     for (const m of months) await mergeMonth(m);
+    for (const n of TOOL_NAMES) await mergeTool(n);
     for (const m of [...state.sync.dirty]) await pushMonth(m);
+    for (const n of [...state.sync.toolDirty]) await pushTool(n);
     state.sync.lastAt = Date.now();
     await Store.setMeta('lastSync', state.sync.lastAt);
     setStatus(state.sync.dirty.size ? 'pending' : 'ok');
@@ -1910,14 +2401,16 @@ function schedulePush(month) {
 }
 
 async function pushNow() {
-  if (!state.secret || !navigator.onLine || !state.sync.dirty.size) return;
+  if (!state.secret || !navigator.onLine) return;
+  if (!state.sync.dirty.size && !state.sync.toolDirty.size) return;
   if (state.sync.busy) return;
   state.sync.busy = true;
   try {
     for (const m of [...state.sync.dirty]) await pushMonth(m);
+    for (const n of [...state.sync.toolDirty]) await pushTool(n);
     state.sync.lastAt = Date.now();
     await Store.setMeta('lastSync', state.sync.lastAt);
-    setStatus(state.sync.dirty.size ? 'pending' : 'ok');
+    setStatus((state.sync.dirty.size || state.sync.toolDirty.size) ? 'pending' : 'ok');
   } catch (e) {
     setStatus('err', e.message);
   } finally {
@@ -1926,7 +2419,18 @@ async function pushNow() {
 }
 
 function flushBeacon() {
-  if (!navigator.onLine || !state.sync.dirty.size) return;
+  if (!navigator.onLine) return;
+  if (!state.sync.dirty.size && !state.sync.toolDirty.size) return;
+  for (const n of state.sync.toolDirty) {
+    try {
+      fetch(`${TEXTDB}/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ key: deriveToolKey(n), value: JSON.stringify(buildToolDoc(n)) }),
+        keepalive: true
+      });
+    } catch (e) {}
+  }
   for (const m of state.sync.dirty) {
     const doc = buildDoc(m);
     if (!doc.records.length) continue;
@@ -1982,8 +2486,29 @@ async function restoreFromSecret(secret) {
     if (keys.length && i > 1) break;
     try { await take(await textdbRead(m)); } catch (e) {}
   }
+
+  // 模板 / 检查项也一并恢复
+  let toolFound = 0;
+  for (const n of TOOL_NAMES) {
+    const k = (idx && idx.tools && idx.tools[n]) || deriveToolKey(n);
+    try {
+      const doc = await textdbGet(k);
+      if (doc && Array.isArray(doc.list) && doc.list.length) {
+        setToolList(n, doc.list.filter(x => typeof x === 'string'));
+        state.toolUpd[n] = doc.updatedAt || Date.now();
+        await Store.setMeta(n, toolList(n));
+        await Store.setMeta('toolUpd_' + n, state.toolUpd[n]);
+        toolFound += 1;
+      }
+    } catch (e) {}
+  }
   render();
-  toast(found ? `恢复完成，共 ${found} 条` : '云端没有找到记录');
+  if (state.toolMode) renderTool();
+  if (found || toolFound) {
+    toast(`恢复完成，${found} 条记录` + (toolFound ? '，含模板/检查项' : ''));
+  } else {
+    toast('云端没有找到记录');
+  }
 }
 
 /* ---------------- 导入导出 ---------------- */
@@ -2164,6 +2689,67 @@ document.addEventListener('click', async e => {
       render();
       break;
     }
+    case 'open-tool': openTool(el.dataset.tool); break;
+    case 'close-tool': closeTool(); break;
+    case 'copy-tpl': copyText(state.tpls[Number(el.dataset.i)] || ''); break;
+    case 'tool-edit':
+      state.toolEdit = !state.toolEdit;
+      state.ticked = new Set();
+      renderTool();
+      break;
+    case 'ck-tick': {
+      const i = Number(el.dataset.i);
+      if (state.ticked.has(i)) state.ticked.delete(i); else state.ticked.add(i);
+      renderTool();
+      break;
+    }
+    case 'add-tpl': {
+      const v = await openDialog({ title: '添加模板', textarea: true, placeholder: '要复制的内容，可以多行', ok: '添加' });
+      if (v && String(v).trim()) { state.tpls.push(String(v).trim()); saveTools(); renderTool(); }
+      break;
+    }
+    case 'edit-tpl': {
+      const i = Number(el.dataset.i);
+      const v = await openDialog({ title: '编辑模板', textarea: true, value: state.tpls[i], ok: '保存', onDelete: true });
+      if (v === 'del') { state.tpls.splice(i, 1); saveTools(); renderTool(); }
+      else if (v && String(v).trim()) { state.tpls[i] = String(v).trim(); saveTools(); renderTool(); }
+      break;
+    }
+    case 'seed-tpl':
+      state.tpls = SEED_TPLS.slice();
+      saveTools(); renderTool();
+      break;
+    case 'seed-check':
+      state.checks = SEED_CHECKS.slice();
+      saveTools(); renderTool();
+      break;
+    case 'add-check': {
+      const v = await openDialog({ title: '添加检查项', input: true, placeholder: '两个字就行，例如 证件', ok: '添加' });
+      if (v && String(v).trim()) { state.checks.push(String(v).trim()); saveTools(); renderTool(); }
+      break;
+    }
+    case 'rename-check': {
+      const i = Number(el.dataset.i);
+      const v = await openDialog({ title: '修改检查项', input: true, value: state.checks[i], ok: '保存' });
+      if (v && String(v).trim()) { state.checks[i] = String(v).trim(); saveTools(); renderTool(); }
+      break;
+    }
+    case 'ck-up': {
+      const i = Number(el.dataset.i);
+      if (i > 0) { const x = state.checks.splice(i, 1)[0]; state.checks.splice(i - 1, 0, x); saveTools(); renderTool(); }
+      break;
+    }
+    case 'ck-down': {
+      const i = Number(el.dataset.i);
+      if (i < state.checks.length - 1) { const x = state.checks.splice(i, 1)[0]; state.checks.splice(i + 1, 0, x); saveTools(); renderTool(); }
+      break;
+    }
+    case 'ck-del': {
+      const i = Number(el.dataset.i);
+      const ok = await openDialog({ title: '删除检查项', text: state.checks[i], ok: '删除', danger: true });
+      if (ok) { state.checks.splice(i, 1); saveTools(); renderTool(); }
+      break;
+    }
     case 'open-sheet': openSheet(null); break;
     case 'close-sheet': closeSheet(); break;
     case 'pick-type':
@@ -2317,6 +2903,24 @@ async function boot() {
   const saved = await Store.meta('settings', null);
   if (saved && typeof saved === 'object') state.settings = { ...state.settings, ...saved };
 
+  const savedTpls = await Store.meta('tpls', null);
+  const savedChecks = await Store.meta('checks', null);
+  state.tpls = Array.isArray(savedTpls) ? savedTpls : SEED_TPLS.slice();
+  state.checks = Array.isArray(savedChecks) ? savedChecks : SEED_CHECKS.slice();
+  state.toolUpd.tpls = await Store.meta('toolUpd_tpls', 0);
+  state.toolUpd.checks = await Store.meta('toolUpd_checks', 0);
+
+  // 首次升级到带默认内容的一版：把默认项合并进来（已有的不重复）
+  if (!(await Store.meta('seedV2', false))) {
+    const pushUnique = (arr, add) => { add.forEach(x => { if (!arr.includes(x)) arr.push(x); }); };
+    pushUnique(state.tpls, SEED_TPLS);
+    pushUnique(state.checks, SEED_CHECKS);
+    saveTools();
+    await Store.setMeta('seedV2', true);
+  }
+  // 老用户的模板/检查项还没上过云：补一次
+  if (!state.toolUpd.tpls && state.tpls.length) state.sync.toolDirty.add('tpls');
+  if (!state.toolUpd.checks && state.checks.length) state.sync.toolDirty.add('checks');
   const sp = await Store.meta('statsPrefs', null);
   if (sp && typeof sp === 'object') {
     if (sp.scope === 'month' || sp.scope === 'year') state.statsScope = sp.scope;
